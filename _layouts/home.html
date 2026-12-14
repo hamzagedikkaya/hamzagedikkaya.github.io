@@ -1,8 +1,150 @@
 ---
-layout: articles
-heading: 'Your awesome heading'
-subheading: 'Your awesome subheading'
-banner: 'default'
+layout: default
 ---
+{%- assign hero = page.hero -%}
 
-{{ content }}
+{%- assign total_words = 0 -%}
+{%- for post in site.posts -%}
+  {%- assign post_words = post.content | strip_html | number_of_words -%}
+  {%- assign total_words = total_words | plus: post_words -%}
+{%- endfor -%}
+{%- assign wpm = site.words_per_minute | default: 200 -%}
+{%- assign total_minutes = total_words | divided_by: wpm -%}
+
+<section class="hero" data-hero aria-label="Introduction">
+  <div class="hero__stage">
+    <div class="hero__fallback" aria-hidden="true" style="--ruby-img: url('{{ site.favicon | relative_url }}')"></div>
+    <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    <div class="wrap hero__content">
+      <div class="hero__copy">
+        <h1 class="hero__title">
+          <span class="eyebrow hero__eyebrow">{{ hero.eyebrow | default: site.role }}</span>
+          <span class="hero__name notranslate" translate="no">{{ hero.first_name }}</span>
+          <span class="hero__name hero__title-accent notranslate" translate="no">{{ hero.last_name }}</span>
+        </h1>
+        <p class="hero__lead">{{ hero.lead }}</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="{{ '/blog/' | relative_url }}">Read the blog {% include icon.html name="arrow-right" size=18 %}</a>
+          <a class="btn btn--glass" href="#projects">View projects</a>
+        </div>
+        <ul class="hero__social" aria-label="Elsewhere">
+          <li><a href="{{ site.socials.github }}" aria-label="GitHub" rel="me noopener" target="_blank">{% include icon.html name="github" size=18 %}</a></li>
+          <li><a href="{{ site.socials.linkedin }}" aria-label="LinkedIn" rel="me noopener" target="_blank">{% include icon.html name="linkedin" size=18 %}</a></li>
+          <li><a href="mailto:{{ site.email }}" aria-label="Email">{% include icon.html name="mail" size=18 %}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hero__dive" aria-hidden="true">
+      <p class="eyebrow">{{ hero.dive_eyebrow }}</p>
+      <p class="hero__dive-title">{{ hero.dive_title }}</p>
+    </div>
+
+    <a class="hero__cue" href="#writing">
+      <span>{{ hero.cue | default: 'Scroll' }}</span>
+      <span class="hero__cue-line" aria-hidden="true"></span>
+    </a>
+    <div class="hero__fade" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="section" id="writing" aria-labelledby="writing-title">
+  <div class="wrap">
+    <header class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">{{ page.writing.eyebrow }}</p>
+        <h2 class="section-title" id="writing-title">{{ page.writing.title }}</h2>
+      </div>
+      <a class="link-arrow" href="{{ '/blog/' | relative_url }}">All articles {% include icon.html name="arrow-right" size=18 %}</a>
+    </header>
+    <div class="post-grid">
+      {%- for post in site.posts limit: 3 %}
+        {% include post-card.html post=post %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">{{ page.projects.eyebrow }}</p>
+      <h2 class="section-title" id="projects-title">{{ page.projects.title }}</h2>
+      <p class="section-lead">{{ page.projects.lead }}</p>
+    </header>
+    <div class="project-grid">
+      {%- for project in site.data.projects %}
+      {%- assign project_post = site.posts | where: "slug", project.post | first %}
+      <article class="project-card" data-tilt data-reveal>
+        <div class="project-card__glare" aria-hidden="true"></div>
+        <div class="project-card__top">
+          <span class="project-card__icon">{% include icon.html name=project.icon size=22 %}</span>
+          <span class="project-card__kind">{{ project.kind }}</span>
+        </div>
+        <h3 class="project-card__name notranslate" translate="no">{{ project.name }}</h3>
+        <p class="project-card__desc">{{ project.description }}</p>
+        <ul class="project-card__tags" aria-label="Built with">
+          {%- for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
+        </ul>
+        <div class="project-card__links">
+          <a href="{{ project.repo }}" rel="noopener" target="_blank">{% include icon.html name="github" size=16 %} Source</a>
+          {%- if project.link %}
+          <a href="{{ project.link }}" rel="noopener" target="_blank">{% include icon.html name="arrow-up-right" size=16 %} Marketplace</a>
+          {%- endif %}
+          {%- if project_post %}
+          <a href="{{ project_post.url | relative_url }}">{% include icon.html name="book" size=16 %} Read the story</a>
+          {%- endif %}
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="about" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="about-copy" data-reveal>
+      <p class="eyebrow">{{ page.about.eyebrow }}</p>
+      <h2 class="section-title" id="about-title">{{ page.about.title }}</h2>
+      <p class="section-lead">{{ page.about.text }}</p>
+      <dl class="stats">
+        <div><dt>Articles</dt><dd>{{ site.posts.size }}</dd></div>
+        <div><dt>Open-source projects</dt><dd>{{ site.data.projects.size }}</dd></div>
+        <div><dt>Minutes of reading</dt><dd>{{ total_minutes }}</dd></div>
+      </dl>
+      <a class="link-arrow" href="{{ '/about.html' | relative_url }}">More about me {% include icon.html name="arrow-right" size=18 %}</a>
+    </div>
+
+    <div class="terminal notranslate" translate="no" data-reveal>
+      <div class="terminal__bar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span>~/hamza — zsh</span>
+      </div>
+      <div class="terminal__body" data-typing>
+        {%- for line in page.about.terminal %}
+        <p class="terminal__cmd"><span class="terminal__prompt" aria-hidden="true">❯</span> <span data-type>{{ line.cmd }}</span></p>
+        <p class="terminal__out">{{ line.out }}</p>
+        {%- endfor %}
+        <p class="terminal__cmd"><span class="terminal__prompt" aria-hidden="true">❯</span> <span class="terminal__caret" aria-hidden="true"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="cta" data-reveal>
+      <div class="cta__glow" aria-hidden="true"></div>
+      <p class="eyebrow">{{ page.contact.eyebrow }}</p>
+      <h2 class="cta__title" id="contact-title">{{ page.contact.title }}</h2>
+      <p class="cta__text">{{ page.contact.text }}</p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="mailto:{{ site.email }}">{% include icon.html name="mail" size=18 %} Email me</a>
+        <a class="btn btn--ghost" href="{{ site.socials.linkedin }}" rel="me noopener" target="_blank">{% include icon.html name="linkedin" size=18 %} LinkedIn</a>
+        <a class="btn btn--ghost" href="{{ site.socials.github }}" rel="me noopener" target="_blank">{% include icon.html name="github" size=18 %} GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>

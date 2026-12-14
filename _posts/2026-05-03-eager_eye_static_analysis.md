@@ -6,10 +6,13 @@ categories:
   - Rails Performance
   - Static Analysis
   - Tools
-excerpt_image: /assets/images/posts/third_gif.gif
-banner:
-  image: /assets/images/posts/third_post.jpg
-  height: "50vh"
+description: "EagerEye, a static analyzer that finds the Rails N+1 queries Bullet misses: no database, no Rails boot. Design, real-world results and CI baseline mode."
+image: /assets/images/og/eager-eye.jpg
+last_modified_at: 2026-09-09 13:04:17 +0300
+cover:
+  motif: scan
+  palette: ruby
+  label: "EagerEye"
 tags: 
   - Ruby on Rails
   - Performance

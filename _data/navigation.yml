@@ -1,0 +1,13 @@
+# Primary navigation (header + mobile menu).
+# `match` lists URL prefixes that mark the item as active; `post` matches any article.
+- title: Blog
+  url: /blog/
+  match: [/blog/, post]
+- title: Projects
+  url: /#projects
+- title: Archive
+  url: /archives.html
+  match: [/archives.html, /categories.html, /tags.html]
+- title: About
+  url: /about.html
+  match: [/about.html]

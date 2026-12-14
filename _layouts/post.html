@@ -1,92 +1,123 @@
 ---
-layout: framework
-banner:
-banner_html: post-header.html
-hidden: []
-sidebar:
-  - article-menu
+layout: default
 ---
+{%- assign post_url = page.url | absolute_url -%}
+{%- capture cover_art -%}{% include cover.html post=page variant="hero" %}{%- endcapture -%}
+{%- comment -%} cover.html leaves the chosen `palette` behind; the header shares it. {%- endcomment -%}
 
-<div class="post">
-  <section>
+<div class="read-progress" data-progress aria-hidden="true"></div>
 
-    {%- assign name = 'banner' -%}
-    {%- include functions.html func='get_value' -%}
-    {%- assign banner = return -%}
-
-    {%- assign name = 'hidden' -%}
-    {%- include functions.html func='get_value' -%}
-    {%- assign hidden = return -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'header'" -%}
-    {%- if banner == nil and result.size == 0 -%}
-    {%- include views/post-header.html -%}
-    {%- endif -%}
-
-    {%- include views/article.html -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'navigator'" -%}
-    {%- if result.size == 0 -%}
-    <div class="post-nav">
-      {%- if page.previous -%}
-        <a class="previous" href="{{ page.previous.url | relative_url }}" title="{{
-          page.previous.title | escape }}">{{ page.previous.title | escape | truncatewords: 6 }}</a>
-      {%- else -%}
-      <span></span>
-      {%- endif -%}
-
-      {%- if page.next -%}
-        <a class="next" href="{{ page.next.url | relative_url }}" title="{{ page.next.title | escape }}">{{ page.next.title | escape | truncatewords: 6 }}</a>
-      {%- else -%}
-      <span></span>
-      {%- endif -%}
+<header class="post-hero tone-{{ palette }}">
+  <div class="wrap post-hero__inner">
+    <div class="post-hero__text">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{{ '/blog/' | relative_url }}">Blog</a>
+      {%- for category in page.categories %}
+      <span aria-hidden="true">/</span>
+      <a href="{{ '/categories.html' | relative_url }}#{{ category | slugify }}">{{ category }}</a>
+      {%- endfor %}
+    </nav>
+    <h1 class="post-hero__title">{{ page.title | escape }}</h1>
+    {%- if page.subtitle %}
+    <p class="post-hero__subtitle">{{ page.subtitle | escape }}</p>
+    {%- endif %}
+    <div class="post-meta">
+      <span>{% include icon.html name="calendar" size=16 %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.date_format }}</time></span>
+      <span>{% include icon.html name="clock" size=16 %}{% include reading-time.html content=content %}</span>
+      {%- if page.author %}
+      <span class="notranslate" translate="no">{% include icon.html name="sparkle" size=16 %}{{ page.author }}</span>
+      {%- endif %}
     </div>
-    {%- endif -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'related_posts'" -%}
-    <!-- {%- if result.size == 0 -%}
-    <div class="post-related">
-      <div>Related Articles</div>
-      <ul>
-        {% assign posts = site[page.collection] | sample:4 %}
-        {%- for post in posts -%}
-          {%- assign post_item_class = "" -%}
-          {%- if post.top -%}
-            {%- assign post_item_class = "top-post" -%}
-          {%- endif -%}
-        <li class="{{ post_item_class }}">
-          <a class="post-link"
-            href="{{ post.url | relative_url }}"
-            title="{{ post.title | escape }}">
-            {{ post.title | escape | truncatewords: 12 }}
-            {%- include views/post-badges.html -%}
-          </a>
-        </li>
-        {%- endfor -%}
-      </ul>
     </div>
-    {%- endif -%} -->
-
-    {%- assign result = hidden | where_exp: "item", "item == 'comments'" -%}
-    {%- if result.size == 0 -%}
-    <div class="post-comments">
-      {%- if page.comments != false -%}
-
-      {%- if site.disqus.shortname -%}
-      {%- include extensions/comments/disqus.html -%}
-      {%- endif -%}
-
-      {%- if site.gitment.username -%}
-      {%- include extensions/comments/gitment.html -%}
-      {%- endif -%}
-
-      {%- if site.utterances.repo -%}
-      {%- include extensions/comments/utterances.html -%}
-      {%- endif -%}
-
-      {%- endif -%}
+    <div class="post-hero__art">
+      {{ cover_art }}
     </div>
-    {%- endif -%}
+  </div>
+</header>
 
-  </section>
+<div class="wrap post-body">
+  <article class="prose" id="article">
+    {{ content }}
+  </article>
+  <aside class="toc" data-toc hidden aria-label="On this page">
+    <p class="toc__title">On this page</p>
+    <ol data-toc-list></ol>
+  </aside>
 </div>
+
+<footer class="wrap post-footer">
+  {%- if page.tags.size > 0 %}
+  <div class="post-tags">
+    {%- for tag in page.tags %}
+    <a class="chip" href="{{ '/tags.html' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+
+  <div class="share">
+    <span class="share__label">Share</span>
+    <a class="icon-btn icon-btn--outline" href="https://www.linkedin.com/sharing/share-offsite/?url={{ post_url | url_encode }}" rel="noopener" target="_blank" aria-label="Share on LinkedIn">{% include icon.html name="linkedin" size=16 %}</a>
+    <a class="icon-btn icon-btn--outline" href="https://twitter.com/intent/tweet?url={{ post_url | url_encode }}&amp;text={{ page.title | url_encode }}" rel="noopener" target="_blank" aria-label="Share on X">{% include icon.html name="x" size=15 %}</a>
+    <button class="icon-btn icon-btn--outline" type="button" data-copy-link aria-label="Copy link">{% include icon.html name="link" size=16 %}</button>
+  </div>
+
+  <aside class="author-card">
+    <img class="author-card__avatar" src="{{ site.favicon | relative_url }}" alt="" width="56" height="56" loading="lazy">
+    <div>
+      <p class="author-card__name notranslate" translate="no">{{ site.author }}</p>
+      <p class="author-card__bio">{{ site.bio }}</p>
+      <p class="author-card__links">
+        <a href="{{ site.socials.github }}" rel="me noopener" target="_blank">GitHub</a>
+        <a href="{{ site.socials.linkedin }}" rel="me noopener" target="_blank">LinkedIn</a>
+        <a href="mailto:{{ site.email }}">Email</a>
+      </p>
+    </div>
+  </aside>
+
+  {%- if page.previous or page.next %}
+  <nav class="post-nav" aria-label="More articles">
+    {%- if page.previous %}
+    <a class="post-nav__item" href="{{ page.previous.url | relative_url }}" rel="prev">
+      <span class="post-nav__label">{% include icon.html name="arrow-left" size=16 %} Previous</span>
+      <span class="post-nav__title">{{ page.previous.title | escape }}</span>
+    </a>
+    {%- else %}<span></span>{% endif %}
+    {%- if page.next %}
+    <a class="post-nav__item post-nav__item--next" href="{{ page.next.url | relative_url }}" rel="next">
+      <span class="post-nav__label">Next {% include icon.html name="arrow-right" size=16 %}</span>
+      <span class="post-nav__title">{{ page.next.title | escape }}</span>
+    </a>
+    {%- endif %}
+  </nav>
+  {%- endif %}
+
+  {%- include comments.html %}
+</footer>
+
+{%- assign related = '' | split: '' -%}
+{%- for candidate in site.posts -%}
+  {%- if candidate.url == page.url -%}{%- continue -%}{%- endif -%}
+  {%- assign shared = false -%}
+  {%- for tag in candidate.tags -%}
+    {%- if page.tags contains tag -%}{%- assign shared = true -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if shared -%}{%- assign related = related | push: candidate -%}{%- endif -%}
+{%- endfor -%}
+{%- if related.size > 0 %}
+<section class="section section--tight related" aria-labelledby="related-title">
+  <div class="wrap">
+    <header class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">Keep reading</p>
+        <h2 class="section-title section-title--sm" id="related-title">More from the rabbit hole</h2>
+      </div>
+      <a class="link-arrow" href="{{ '/blog/' | relative_url }}">All articles {% include icon.html name="arrow-right" size=18 %}</a>
+    </header>
+    <div class="post-grid">
+      {%- for post in related limit: 3 %}
+        {% include post-card.html post=post %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}

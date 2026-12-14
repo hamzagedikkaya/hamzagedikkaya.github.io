@@ -1,0 +1,49 @@
+# Projects shown on the landing page and the About page.
+#
+#   summary  one line, used in lists
+#   post     slug of the related article (file name without the date), optional
+#   icon     one of: compass, phone, eye, code, terminal, layers (see _includes/icon.html)
+- name: Meridian
+  kind: Rails 8 app
+  icon: compass
+  summary: a self-hosted, local-first personal life OS in Rails 8
+  description: >-
+    One Rails 8 app instead of six subscriptions — finance, habits, todos, calendar,
+    journal and goals on a machine you control, backed up as a single tar.gz.
+  tags: [Rails 8, Hotwire, PostgreSQL, Local-first]
+  repo: https://github.com/hamzagedikkaya/meridian
+  post: meridian
+
+- name: Meridian Mobile
+  kind: Flutter app
+  icon: phone
+  summary: the Flutter companion app, talking to your own server over LAN
+  description: >-
+    An Android-first companion for Meridian. Talks to your own server over your own
+    Wi-Fi, with optimistic writes and honest offline states.
+  tags: [Flutter, Riverpod, JSON API]
+  repo: https://github.com/hamzagedikkaya/meridian-mobile
+  post: meridian
+
+- name: EagerEye
+  kind: Ruby gem
+  icon: eye
+  summary: static N+1 detection for Rails apps
+  description: >-
+    A static analyzer that parses your Rails code into an AST and flags the N+1 patterns
+    Bullet misses — no database, no Rails boot, ready for CI.
+  tags: [Ruby, AST, Static analysis, CI]
+  repo: https://github.com/hamzagedikkaya/eager_eye
+  post: eager_eye_static_analysis
+
+- name: EagerEye for VS Code
+  kind: Editor extension
+  icon: code
+  summary: the companion editor extension
+  description: >-
+    Runs EagerEye on save and on file open, and turns its findings into inline
+    editor diagnostics.
+  tags: [VS Code, Diagnostics]
+  repo: https://github.com/hamzagedikkaya/eager_eye_vscode
+  link: https://marketplace.visualstudio.com/items?itemName=hamzagedikkaya.eager-eye
+  post: eager_eye_static_analysis

@@ -1,3 +1,18 @@
 ---
-layout: 404
+layout: default
+title: Page not found
+permalink: /404.html
+sitemap: false
+robots: noindex, follow
 ---
+<section class="page-hero page-hero--center notfound">
+  <div class="wrap">
+    <p class="notfound__code" aria-hidden="true">404</p>
+    <h1 class="page-title">This rabbit hole goes nowhere.</h1>
+    <p class="page-lead">The page you're looking for has moved, been renamed, or never existed.</p>
+    <div class="notfound__actions">
+      <a class="btn btn--primary" href="{{ '/' | relative_url }}">Back home</a>
+      <a class="btn btn--ghost" href="{{ '/blog/' | relative_url }}">Browse the blog</a>
+    </div>
+  </div>
+</section>

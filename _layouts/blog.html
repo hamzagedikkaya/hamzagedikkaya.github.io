@@ -1,0 +1,38 @@
+---
+layout: default
+---
+{%- if paginator.posts -%}
+  {%- assign posts = paginator.posts -%}
+{%- else -%}
+  {%- assign posts = site.posts -%}
+{%- endif -%}
+{%- assign first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign first_page = false -%}{%- endif -%}
+
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.eyebrow }}</p>
+    <h1 class="page-title">{{ page.heading }}</h1>
+    <p class="page-lead">{{ page.lead }}</p>
+
+    <div class="filters" data-filters role="group" aria-label="Filter articles by category">
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span class="chip__count">{{ site.posts.size }}</span></button>
+      {%- assign categories = site.categories | sort -%}
+      {%- for category in categories %}
+      <button class="chip" type="button" data-filter="{{ category[0] | slugify }}" aria-pressed="false">{{ category[0] }} <span class="chip__count">{{ category[1].size }}</span></button>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap blog-list" aria-label="Articles">
+  <div class="post-grid">
+    {%- for post in posts %}
+      {%- assign featured = false -%}
+      {%- if forloop.first and first_page -%}{%- assign featured = true -%}{%- endif %}
+      {% include post-card.html post=post featured=featured heading='h2' %}
+    {%- endfor %}
+  </div>
+  <p class="blog-empty" data-filter-empty hidden>No articles in this category yet.</p>
+  {%- include pagination.html %}
+</section>

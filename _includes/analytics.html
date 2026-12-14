@@ -1,0 +1,16 @@
+<!-- Google tag (gtag.js), honouring Do Not Track -->
+<script>
+  window.addEventListener('load', function () {
+    var dnt = window.doNotTrack === '1' || navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes';
+    if (dnt) return;
+    var id = '{{ site.google_analytics }}';
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', id);
+  });
+</script>

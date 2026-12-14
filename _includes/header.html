@@ -1,0 +1,41 @@
+<header class="site-header" data-header>
+  <div class="wrap site-header__inner">
+    <a class="brand notranslate" href="{{ '/' | relative_url }}" translate="no" aria-label="{{ site.author }} — home">
+      <span class="brand__mark"><img src="{{ site.favicon | relative_url }}" alt="" width="26" height="26"></span>
+      <span class="brand__name">{{ site.author }}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        {%- for item in site.data.navigation %}
+          {%- include nav-active.html item=item %}
+          <li><a href="{{ item.url | relative_url }}"{% if nav_active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      {%- include lang-menu.html %}
+      <a class="icon-btn hide-sm" href="{{ site.socials.github }}" aria-label="GitHub" rel="me noopener" target="_blank">{% include icon.html name="github" %}</a>
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="menu-btn__bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" data-mobile-nav>
+  <nav aria-label="Mobile">
+    <ul>
+      {%- for item in site.data.navigation %}
+        {%- include nav-active.html item=item %}
+        <li style="--i: {{ forloop.index }}"><a href="{{ item.url | relative_url }}"{% if nav_active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  <div class="mobile-nav__foot">
+    <a href="{{ site.socials.github }}" rel="me noopener" target="_blank">{% include icon.html name="github" size=18 %} GitHub</a>
+    <a href="{{ site.socials.linkedin }}" rel="me noopener" target="_blank">{% include icon.html name="linkedin" size=18 %} LinkedIn</a>
+    <a href="mailto:{{ site.email }}">{% include icon.html name="mail" size=18 %} Email</a>
+  </div>
+</div>

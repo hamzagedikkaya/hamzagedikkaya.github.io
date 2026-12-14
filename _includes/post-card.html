@@ -1,0 +1,23 @@
+{%- comment -%}
+  Article card. Params: post (required), featured (bool), heading (h2|h3, default h3)
+{%- endcomment -%}
+{%- assign post = include.post -%}
+{%- assign tag_name = include.heading | default: 'h3' -%}
+{%- capture card_cats -%}{%- for c in post.categories -%}{{ c | slugify }} {% endfor -%}{%- endcapture -%}
+<article class="post-card{% if include.featured %} post-card--featured{% endif %}" data-reveal data-categories="{{ card_cats | strip }}">
+  <div class="post-card__media">
+    {% include cover.html post=post %}
+  </div>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      {%- if post.categories.size > 0 %}<span class="post-card__cat">{{ post.categories | first }}</span>{% endif %}
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: site.date_format }}</time>
+      <span>{% include reading-time.html content=post.content %}</span>
+    </div>
+    <{{ tag_name }} class="post-card__title">
+      <a class="post-card__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+    </{{ tag_name }}>
+    <p class="post-card__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 220 }}</p>
+    <span class="post-card__more" aria-hidden="true">Read article {% include icon.html name="arrow-right" size=16 %}</span>
+  </div>
+</article>

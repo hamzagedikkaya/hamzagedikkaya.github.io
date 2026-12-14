@@ -1,0 +1,19 @@
+{%- comment -%} A titled list of posts. Params: name, posts {%- endcomment -%}
+<section class="archive-group" id="{{ include.name | slugify }}" data-reveal>
+  <header class="archive-group__head">
+    <h2 class="archive-group__name">{{ include.name }}</h2>
+    <span class="archive-group__count">{{ include.posts.size }} {% if include.posts.size == 1 %}article{% else %}articles{% endif %}</span>
+  </header>
+  <ol class="archive-list">
+    {%- for post in include.posts %}
+    <li>
+      <a class="archive-item" href="{{ post.url | relative_url }}">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %d, %Y' }}</time>
+        <span class="archive-item__title">{{ post.title | escape }}</span>
+        <span class="archive-item__meta">{% include reading-time.html content=post.content %}</span>
+        {% include icon.html name="arrow-up-right" size=18 %}
+      </a>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>

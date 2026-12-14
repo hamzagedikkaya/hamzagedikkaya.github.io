@@ -1,0 +1,94 @@
+{%- comment -%}
+  Animated, image-free post cover — every post gets one automatically.
+  Params: post (required), variant ("card" default | "hero").
+
+  Motif and palette come from _data/covers.yml (by category, else by date) and
+  can be set per post in front matter:
+    cover:
+      motif: pulse     # orbit | pulse | scan | stack | grid
+      palette: violet  # ruby | violet | ember | aqua
+      label: "N+1"     # optional big label; HTML allowed, e.g. "Devise <em>×</em> Hotwire"
+
+  Only transform and opacity are animated, so covers run on the GPU compositor;
+  main.js pauses the ones that are off screen.
+{%- endcomment -%}
+{%- assign cp = include.post -%}
+{%- assign cfg = site.data.covers -%}
+{%- assign cv = cp.cover -%}
+{%- assign day = cp.date | date: "%s" | divided_by: 86400 -%}
+{%- assign motif = cv.motif -%}
+{%- unless motif -%}
+  {%- capture cats -%}|{%- for c in cp.categories -%}{{ c | slugify }}|{%- endfor -%}{%- endcapture -%}
+  {%- for pair in cfg.categories -%}
+    {%- capture needle -%}|{{ pair[0] }}|{%- endcapture -%}
+    {%- if cats contains needle -%}{%- assign motif = pair[1] -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+{%- unless motif -%}{%- assign mi = day | modulo: cfg.motifs.size -%}{%- assign motif = cfg.motifs[mi] -%}{%- endunless -%}
+{%- assign palette = cv.palette -%}
+{%- unless palette -%}{%- assign pi = day | modulo: cfg.palettes.size -%}{%- assign palette = cfg.palettes[pi] -%}{%- endunless -%}
+<div class="cover cover--{{ motif }} cover--{{ include.variant | default: 'card' }} tone-{{ palette }}{% if cv.label %} cover--labeled{% endif %}" aria-hidden="true">
+  <div class="cover__art">
+  {%- case motif -%}
+  {%- when 'pulse' %}
+    <div class="m m-pulse">
+      <svg class="m-pulse__axis" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 60H400M0 110H400M0 160H400"/></svg>
+      <div class="m-pulse__track">
+        <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+          <path class="m-pulse__ghost" d="M0 161L8 164.2L16 160.4L24 152.7L32 147.9L40 146.6L48 143.8L56 138.7L64 136.9L72 141.5L80 147.1L88 147.4L96 144L104 143.2L112 145.5L120 146L128 143.3L136 143.2L144 149.6L152 158.1L160 161.7L168 160.8L176 160.9L184 162.7L192 161.2L200 154.5L208 148.6L216 148.9L224 152.4L232 152.7L240 149.5L248 148.1L256 149.5L264 148.2L272 141.6L280 135L288 134.8L296 139.4L304 142.5L312 143.4L320 146.8L328 153.8L336 158.4L344 156.4L352 151.9L360 151.7L368 155.2L376 156.7L384 155.3L392 156.1L400 161L408 164.2L416 160.4L424 152.7L432 147.9L440 146.6L448 143.8L456 138.7L464 136.9L472 141.5L480 147.1L488 147.4L496 144L504 143.2L512 145.5L520 146L528 143.3L536 143.2L544 149.6L552 158.1L560 161.7L568 160.8L576 160.9L584 162.7L592 161.2L600 154.5L608 148.6L616 148.9L624 152.4L632 152.7L640 149.5L648 148.1L656 149.5L664 148.2L672 141.6L680 135L688 134.8L696 139.4L704 142.5L712 143.4L720 146.8L728 153.8L736 158.4L744 156.4L752 151.9L760 151.7L768 155.2L776 156.7L784 155.3L792 156.1L800 161"/>
+          <path class="m-pulse__area" d="M0 136.8L7 140.2L14 137.2L21 133.5L28 134.6L35 137.7L42 138.1L49 136.7L56 137.3L57.2 137.1L58.4 135.3L59.6 129.5L60.8 117.2L62 99.3L63.2 84L64.4 81.2L65.6 92.7L66.8 110.3L68 124.3L69.2 131.3L70.4 133.2L71.6 132.6L72.8 130L74 122.2L75.2 102.2L76.4 69.6L77.6 43.6L78.8 48L80 76.8L81.2 103.8L82.4 116.7L83.6 120L84.8 119.2L86 114.7L87.2 103.8L88.4 87.9L89.6 76.4L90.8 79.6L92 95L93.2 110.9L94.4 120.1L95.6 123.8L96.8 125L98 125.6L99.2 126L106.2 126.7L113.2 127.5L120.2 131.2L127.2 134L134.2 132.1L141.2 128.9L148.2 131L155.2 137.7L162.2 142.1L169.2 141.5L176.2 139.8L183.2 139.3L190.2 136.7L197.2 130L204.2 124.3L211.2 125.1L218.2 129.4L225.2 130.4L232.2 127.4L239.2 125.6L246.2 122.9L247.4 115.6L248.6 100.8L249.8 80L251 61.4L252.2 55.6L253.4 66.4L254.6 86.8L255.8 106L257 118.1L258.2 123.4L259.4 125.1L260.6 125.4L261.8 125.4L263 125.5L270 129.3L277 137.6L284 143.1L291 141.9L298 138.4L305 137.3L312 136.8L319 133.5L320.2 132.7L321.4 131.8L322.6 130.5L323.8 128.2L325 124.1L326.2 118L327.4 110.3L328.6 103.5L329.8 100.2L331 102.3L332.2 108.8L333.4 117L334.6 124.2L335.8 129.2L337 132.1L338.2 133.6L339.4 134.5L340.6 135L341.8 135.2L343 135.2L350 131.5L357 124.7L364 121.6L371 123.1L378 124.4L385 124.9L392 128.7L399 135.9L400 136.8L407 140.2L414 137.2L421 133.5L428 134.6L435 137.7L442 138.1L449 136.7L456 137.3L457.2 137.1L458.4 135.3L459.6 129.5L460.8 117.2L462 99.3L463.2 84L464.4 81.2L465.6 92.7L466.8 110.3L468 124.3L469.2 131.3L470.4 133.2L471.6 132.6L472.8 130L474 122.2L475.2 102.2L476.4 69.6L477.6 43.6L478.8 48L480 76.8L481.2 103.8L482.4 116.7L483.6 120L484.8 119.2L486 114.7L487.2 103.8L488.4 87.9L489.6 76.4L490.8 79.6L492 95L493.2 110.9L494.4 120.1L495.6 123.8L496.8 125L498 125.6L499.2 126L506.2 126.7L513.2 127.5L520.2 131.2L527.2 134L534.2 132.1L541.2 128.9L548.2 131L555.2 137.7L562.2 142.1L569.2 141.5L576.2 139.8L583.2 139.3L590.2 136.7L597.2 130L604.2 124.3L611.2 125.1L618.2 129.4L625.2 130.4L632.2 127.4L639.2 125.6L646.2 122.9L647.4 115.6L648.6 100.8L649.8 80L651 61.4L652.2 55.6L653.4 66.4L654.6 86.8L655.8 106L657 118.1L658.2 123.4L659.4 125.1L660.6 125.4L661.8 125.4L663 125.5L670 129.3L677 137.6L684 143.1L691 141.9L698 138.4L705 137.3L712 136.8L719 133.5L720.2 132.7L721.4 131.8L722.6 130.5L723.8 128.2L725 124.1L726.2 118L727.4 110.3L728.6 103.5L729.8 100.2L731 102.3L732.2 108.8L733.4 117L734.6 124.2L735.8 129.2L737 132.1L738.2 133.6L739.4 134.5L740.6 135L741.8 135.2L743 135.2L750 131.5L757 124.7L764 121.6L771 123.1L778 124.4L785 124.9L792 128.7L799 135.9L800 136.8L800 200L0 200Z"/>
+          <path class="m-pulse__line" d="M0 136.8L7 140.2L14 137.2L21 133.5L28 134.6L35 137.7L42 138.1L49 136.7L56 137.3L57.2 137.1L58.4 135.3L59.6 129.5L60.8 117.2L62 99.3L63.2 84L64.4 81.2L65.6 92.7L66.8 110.3L68 124.3L69.2 131.3L70.4 133.2L71.6 132.6L72.8 130L74 122.2L75.2 102.2L76.4 69.6L77.6 43.6L78.8 48L80 76.8L81.2 103.8L82.4 116.7L83.6 120L84.8 119.2L86 114.7L87.2 103.8L88.4 87.9L89.6 76.4L90.8 79.6L92 95L93.2 110.9L94.4 120.1L95.6 123.8L96.8 125L98 125.6L99.2 126L106.2 126.7L113.2 127.5L120.2 131.2L127.2 134L134.2 132.1L141.2 128.9L148.2 131L155.2 137.7L162.2 142.1L169.2 141.5L176.2 139.8L183.2 139.3L190.2 136.7L197.2 130L204.2 124.3L211.2 125.1L218.2 129.4L225.2 130.4L232.2 127.4L239.2 125.6L246.2 122.9L247.4 115.6L248.6 100.8L249.8 80L251 61.4L252.2 55.6L253.4 66.4L254.6 86.8L255.8 106L257 118.1L258.2 123.4L259.4 125.1L260.6 125.4L261.8 125.4L263 125.5L270 129.3L277 137.6L284 143.1L291 141.9L298 138.4L305 137.3L312 136.8L319 133.5L320.2 132.7L321.4 131.8L322.6 130.5L323.8 128.2L325 124.1L326.2 118L327.4 110.3L328.6 103.5L329.8 100.2L331 102.3L332.2 108.8L333.4 117L334.6 124.2L335.8 129.2L337 132.1L338.2 133.6L339.4 134.5L340.6 135L341.8 135.2L343 135.2L350 131.5L357 124.7L364 121.6L371 123.1L378 124.4L385 124.9L392 128.7L399 135.9L400 136.8L407 140.2L414 137.2L421 133.5L428 134.6L435 137.7L442 138.1L449 136.7L456 137.3L457.2 137.1L458.4 135.3L459.6 129.5L460.8 117.2L462 99.3L463.2 84L464.4 81.2L465.6 92.7L466.8 110.3L468 124.3L469.2 131.3L470.4 133.2L471.6 132.6L472.8 130L474 122.2L475.2 102.2L476.4 69.6L477.6 43.6L478.8 48L480 76.8L481.2 103.8L482.4 116.7L483.6 120L484.8 119.2L486 114.7L487.2 103.8L488.4 87.9L489.6 76.4L490.8 79.6L492 95L493.2 110.9L494.4 120.1L495.6 123.8L496.8 125L498 125.6L499.2 126L506.2 126.7L513.2 127.5L520.2 131.2L527.2 134L534.2 132.1L541.2 128.9L548.2 131L555.2 137.7L562.2 142.1L569.2 141.5L576.2 139.8L583.2 139.3L590.2 136.7L597.2 130L604.2 124.3L611.2 125.1L618.2 129.4L625.2 130.4L632.2 127.4L639.2 125.6L646.2 122.9L647.4 115.6L648.6 100.8L649.8 80L651 61.4L652.2 55.6L653.4 66.4L654.6 86.8L655.8 106L657 118.1L658.2 123.4L659.4 125.1L660.6 125.4L661.8 125.4L663 125.5L670 129.3L677 137.6L684 143.1L691 141.9L698 138.4L705 137.3L712 136.8L719 133.5L720.2 132.7L721.4 131.8L722.6 130.5L723.8 128.2L725 124.1L726.2 118L727.4 110.3L728.6 103.5L729.8 100.2L731 102.3L732.2 108.8L733.4 117L734.6 124.2L735.8 129.2L737 132.1L738.2 133.6L739.4 134.5L740.6 135L741.8 135.2L743 135.2L750 131.5L757 124.7L764 121.6L771 123.1L778 124.4L785 124.9L792 128.7L799 135.9L800 136.8"/>
+        </svg>
+      </div>
+      <span class="m-pulse__now"></span>
+    </div>
+  {%- when 'scan' %}
+    <div class="m m-scan">
+      <svg class="m-scan__grid" viewBox="-100 -100 200 200"><circle r="26"/><circle r="52"/><circle r="78"/><path d="M-96 0H96M0-96V96"/></svg>
+      <span class="m-scan__sweep"></span>
+      <span class="m-scan__blip" style="--x:67%;--y:27%;--d:-3.59s"></span>
+      <span class="m-scan__blip" style="--x:29%;--y:39%;--d:-.69s"></span>
+      <span class="m-scan__blip" style="--x:58%;--y:71%;--d:-2.23s"></span>
+      <span class="m-scan__blip m-scan__blip--hot" style="--x:39%;--y:63%;--d:-1.55s"></span>
+      <span class="m-scan__blip" style="--x:76%;--y:55%;--d:-2.88s"></span>
+      <span class="m-scan__core"></span>
+    </div>
+  {%- when 'stack' %}
+    <div class="m m-stack">
+      <span class="m-stack__glow"></span>
+      <span class="m-stack__plate" style="--i:0"></span>
+      <span class="m-stack__plate" style="--i:1"></span>
+      <span class="m-stack__plate" style="--i:2"></span>
+      <span class="m-stack__plate" style="--i:3"></span>
+    </div>
+  {%- when 'grid' %}
+    <div class="m m-grid">
+      <span class="m-grid__sun"></span>
+      <div class="m-grid__floor"><span class="m-grid__lines"></span></div>
+      <span class="m-grid__haze"></span>
+      <span class="m-grid__beam"></span>
+    </div>
+  {%- else %}
+    <div class="m m-orbit">
+      <svg class="m-orbit__rings" viewBox="-100 -56.25 200 112.5">
+        <g transform="rotate(-14)">
+          <ellipse rx="30" ry="11.4"/>
+          <ellipse rx="52" ry="19.76"/>
+          <ellipse class="m-orbit__dash" rx="76" ry="28.88"/>
+          <ellipse rx="96" ry="36.48"/>
+        </g>
+      </svg>
+      <div class="m-orbit__plane">
+        <span class="m-orbit__arm" style="--r:15cqi;--t:9s;--d:-2s;--a:80deg"><i></i></span>
+        <span class="m-orbit__arm m-orbit__arm--big" style="--r:26cqi;--t:15s;--d:-9s;--a:216deg"><i></i></span>
+        <span class="m-orbit__arm" style="--r:38cqi;--t:24s;--d:-4s;--a:60deg"><i></i></span>
+        <span class="m-orbit__arm" style="--r:48cqi;--t:38s;--d:-27s;--a:255deg"><i></i></span>
+      </div>
+      <span class="m-orbit__core"></span>
+    </div>
+  {%- endcase %}
+  </div>
+  {%- if cv.label %}
+  <span class="cover__label">{{ cv.label }}</span>
+  {%- endif %}
+</div>

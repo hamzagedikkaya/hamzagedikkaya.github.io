@@ -18,3 +18,12 @@ Ruby on Rails · PostgreSQL · Hotwire · Tailwind · RSpec — with a particula
 #### Reach me
 
 [LinkedIn](https://www.linkedin.com/in/hamza-gedikkaya-9a1823271) · [gedikkayahamza@gmail.com](mailto:gedikkayahamza@gmail.com)
+
+#### Running the site locally
+
+```bash
+bundle install
+bundle exec jekyll serve --livereload
+```
+
+Plain Jekyll, built by GitHub Pages — no Node, no build step. Articles live in `_posts/`, landing-page copy in `index.html`, projects in `_data/projects.yml`, styles in `assets/css/main.css`, and the WebGL hero in `assets/js/hero.js`.

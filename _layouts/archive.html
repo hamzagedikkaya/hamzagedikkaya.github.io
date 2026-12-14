@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{%- assign archive_type = page.archive | default: 'years' -%}
+
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.eyebrow | default: 'Archive' }}</p>
+    <h1 class="page-title">{{ page.heading | default: page.title }}</h1>
+    {%- if page.lead %}<p class="page-lead">{{ page.lead }}</p>{% endif %}
+    <nav class="tabs" aria-label="Browse articles">
+      <a href="{{ '/archives.html' | relative_url }}"{% if archive_type == 'years' %} aria-current="page"{% endif %}>{% include icon.html name="calendar" size=16 %} By year</a>
+      <a href="{{ '/categories.html' | relative_url }}"{% if archive_type == 'categories' %} aria-current="page"{% endif %}>{% include icon.html name="folder" size=16 %} By category</a>
+      <a href="{{ '/tags.html' | relative_url }}"{% if archive_type == 'tags' %} aria-current="page"{% endif %}>{% include icon.html name="tag" size=16 %} By tag</a>
+    </nav>
+  </div>
+</section>
+
+<div class="wrap archive">
+  {%- if archive_type == 'years' %}
+    {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+    {%- for year in years %}
+      {% include archive-group.html name=year.name posts=year.items %}
+    {%- endfor %}
+  {%- else %}
+    {%- if archive_type == 'categories' -%}
+      {%- assign terms = site.categories | sort -%}
+    {%- else -%}
+      {%- assign terms = site.tags | sort -%}
+    {%- endif %}
+    <div class="term-cloud" data-reveal>
+      {%- for term in terms %}
+      <a class="chip" href="#{{ term[0] | slugify }}">{% if archive_type == 'tags' %}#{% endif %}{{ term[0] }} <span class="chip__count">{{ term[1].size }}</span></a>
+      {%- endfor %}
+    </div>
+    {%- for term in terms %}
+      {%- assign term_name = term[0] -%}
+      {%- assign term_posts = term[1] %}
+      {% include archive-group.html name=term_name posts=term_posts %}
+    {%- endfor %}
+  {%- endif %}
+</div>

@@ -1,0 +1,49 @@
+{%- assign first_year = site.posts.last.date | date: '%Y' -%}
+{%- assign this_year = 'now' | date: '%Y' -%}
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="brand notranslate" href="{{ '/' | relative_url }}" translate="no">
+        <span class="brand__mark"><img src="{{ site.favicon | relative_url }}" alt="" width="26" height="26" loading="lazy"></span>
+        <span class="brand__name">{{ site.author }}</span>
+      </a>
+      <p>{{ site.motto }}</p>
+      <ul class="social-row" aria-label="Elsewhere">
+        <li><a class="icon-btn icon-btn--outline" href="{{ site.socials.github }}" aria-label="GitHub" rel="me noopener" target="_blank">{% include icon.html name="github" size=18 %}</a></li>
+        <li><a class="icon-btn icon-btn--outline" href="{{ site.socials.linkedin }}" aria-label="LinkedIn" rel="me noopener" target="_blank">{% include icon.html name="linkedin" size=18 %}</a></li>
+        <li><a class="icon-btn icon-btn--outline" href="mailto:{{ site.email }}" aria-label="Email">{% include icon.html name="mail" size=18 %}</a></li>
+        <li><a class="icon-btn icon-btn--outline" href="{{ '/feed.xml' | relative_url }}" aria-label="RSS feed">{% include icon.html name="rss" size=18 %}</a></li>
+      </ul>
+    </div>
+
+    <nav class="site-footer__col" aria-label="Site">
+      <p class="site-footer__title">Site</p>
+      <ul>
+        <li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>
+        <li><a href="{{ '/#projects' | relative_url }}">Projects</a></li>
+        <li><a href="{{ '/archives.html' | relative_url }}">Archive</a></li>
+        <li><a href="{{ '/categories.html' | relative_url }}">Categories</a></li>
+        <li><a href="{{ '/tags.html' | relative_url }}">Tags</a></li>
+        <li><a href="{{ '/about.html' | relative_url }}">About</a></li>
+      </ul>
+    </nav>
+
+    <nav class="site-footer__col" aria-label="Elsewhere">
+      <p class="site-footer__title">Elsewhere</p>
+      <ul>
+        <li><a href="{{ site.socials.github }}" rel="me noopener" target="_blank">GitHub</a></li>
+        <li><a href="{{ site.socials.linkedin }}" rel="me noopener" target="_blank">LinkedIn</a></li>
+        <li><a href="mailto:{{ site.email }}">Email</a></li>
+        <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <p class="footer-wordmark notranslate" translate="no" aria-hidden="true">The Rabbit Hole</p>
+
+  <div class="wrap site-footer__bottom">
+    <p>&copy; {% if first_year and first_year != this_year %}{{ first_year }}–{% endif %}{{ this_year }} <span class="notranslate" translate="no">{{ site.author }}</span></p>
+    <p>Built with Jekyll · Hosted on GitHub Pages</p>
+    <button class="to-top" type="button" data-to-top>Back to top {% include icon.html name="arrow-up" size=16 %}</button>
+  </div>
+</footer>

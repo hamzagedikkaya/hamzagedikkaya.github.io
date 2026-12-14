@@ -1,0 +1,11 @@
+{%- comment -%} Sets `nav_active` for include.item (see _data/navigation.yml). {%- endcomment -%}
+{%- assign nav_active = false -%}
+{%- for m in include.item.match -%}
+  {%- if m == 'post' -%}
+    {%- if page.layout == 'post' -%}{%- assign nav_active = true -%}{%- endif -%}
+  {%- else -%}
+    {%- assign prefix_size = m | size -%}
+    {%- assign url_prefix = page.url | slice: 0, prefix_size -%}
+    {%- if url_prefix == m -%}{%- assign nav_active = true -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}

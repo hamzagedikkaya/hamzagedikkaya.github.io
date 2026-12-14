@@ -1,0 +1,19 @@
+{%- assign langs = site.data.translate_langs -%}
+{%- if langs.size > 1 -%}
+<div class="lang" data-lang-menu>
+  <button class="icon-btn lang__toggle" type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-label="Translate this page">
+    {% include icon.html name="globe" size=18 %}
+    <span class="lang__code notranslate" translate="no" data-lang-current>{{ site.lang | default: 'en' | upcase }}</span>
+  </button>
+  <div class="lang__menu notranslate" translate="no" data-lang-list>
+    <p class="lang__hint">Translate with Google</p>
+    {%- for l in langs %}
+    <button type="button" data-lang="{{ l.lang }}" aria-pressed="false">
+      <span>{{ l.native | default: l.text }}</span>
+      {%- if forloop.first %}<small>original</small>{% else %}<small>{{ l.text }}</small>{% endif %}
+    </button>
+    {%- endfor %}
+  </div>
+  <div id="google_translate_element" hidden></div>
+</div>
+{%- endif -%}

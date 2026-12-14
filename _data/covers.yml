@@ -1,0 +1,21 @@
+# Animated post covers (see _includes/cover.html) — no images needed.
+#
+# Every post gets a cover automatically: the motif comes from the first category
+# listed below that the post has (top = highest priority), otherwise from its date;
+# the palette comes from its date. Override any of it in a post's front matter:
+#
+#   cover:
+#     motif: pulse        # orbit | pulse | scan | stack | grid
+#     palette: violet     # ruby | violet | ember | aqua
+#     label: "N+1"        # optional big label (HTML allowed: "Devise <em>×</em> Hotwire")
+
+motifs: [orbit, pulse, scan, stack, grid]
+palettes: [ruby, violet, ember, aqua]
+
+categories:
+  static-analysis: scan
+  tools: scan
+  database-optimization: grid
+  rails-performance: pulse
+  self-hosted: stack
+  rails-projects: stack

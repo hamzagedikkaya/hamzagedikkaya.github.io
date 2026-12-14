@@ -1,0 +1,13 @@
+{%- comment -%}
+  Comments via utterances (GitHub issues). Enable with `utterances.repo` in _config.yml;
+  disable on a single post with `comments: false`.
+{%- endcomment -%}
+{%- if site.utterances.repo and page.comments != false -%}
+<section class="comments" aria-label="Comments">
+  <h2 class="comments__title">Comments</h2>
+  <div data-utterances
+       data-repo="{{ site.utterances.repo }}"
+       data-issue-term="{{ site.utterances.issue_term | default: 'pathname' }}"
+       data-label="{{ site.utterances.label | default: 'comments' }}"></div>
+</section>
+{%- endif -%}

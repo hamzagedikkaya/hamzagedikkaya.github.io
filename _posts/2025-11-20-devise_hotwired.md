@@ -4,10 +4,13 @@ title: "Modern Rails Authentication with Devise & Hotwire"
 author: Hamza Gedikkaya
 categories: 
   - Rails Projects
-excerpt_image: /assets/images/posts/first_gif.gif
-banner:
-  image: /assets/images/posts/first_post.jpg
-  height: "50vh"
+description: "Build production-ready Rails authentication with Devise and Hotwire: Turbo-friendly forms, Simple Form, Active Storage avatars and the Devise 4.9+ setup."
+image: /assets/images/og/devise-hotwire.jpg
+last_modified_at: 2026-09-07 10:24:23 +0300
+cover:
+  motif: orbit
+  palette: aqua
+  label: "Devise <em>×</em> Hotwire"
 tags: 
   - Ruby on Rails
   - Devise
