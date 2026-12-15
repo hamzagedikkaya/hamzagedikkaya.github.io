@@ -1,14 +1,18 @@
-{%- comment -%} A titled list of posts. Params: name, posts {%- endcomment -%}
-<section class="archive-group" id="{{ include.name | slugify }}" data-reveal>
-  <header class="archive-group__head">
+{%- comment -%}
+  A titled list of posts. Params: name, posts
+  The section is a #link target, so it never moves itself: its parts fade in
+  instead. A reveal offset on the target would shift where anchor jumps land.
+{%- endcomment -%}
+<section class="archive-group" id="{{ include.name | slugify }}">
+  <header class="archive-group__head" data-reveal>
     <h2 class="archive-group__name">{{ include.name }}</h2>
     <span class="archive-group__count">{{ include.posts.size }} {% if include.posts.size == 1 %}article{% else %}articles{% endif %}</span>
   </header>
-  <ol class="archive-list">
+  <ol class="archive-list" data-reveal>
     {%- for post in include.posts %}
     <li>
       <a class="archive-item" href="{{ post.url | relative_url }}">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %d, %Y' }}</time>
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: site.date_format }}</time>
         <span class="archive-item__title">{{ post.title | escape }}</span>
         <span class="archive-item__meta">{% include reading-time.html content=post.content %}</span>
         {% include icon.html name="arrow-up-right" size=18 %}

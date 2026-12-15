@@ -4,7 +4,7 @@
   <div class="wrap site-footer__grid">
     <div class="site-footer__brand">
       <a class="brand notranslate" href="{{ '/' | relative_url }}" translate="no">
-        <span class="brand__mark"><img src="{{ site.favicon | relative_url }}" alt="" width="26" height="26" loading="lazy"></span>
+        <span class="brand__mark"><img src="{{ '/assets/images/brand-mark.png' | relative_url }}" alt="" width="26" height="26" loading="lazy"></span>
         <span class="brand__name">{{ site.author }}</span>
       </a>
       <p>{{ site.motto }}</p>
@@ -42,7 +42,8 @@
   <p class="footer-wordmark notranslate" translate="no" aria-hidden="true">The Rabbit Hole</p>
 
   <div class="wrap site-footer__bottom">
-    <p>&copy; {% if first_year and first_year != this_year %}{{ first_year }}–{% endif %}{{ this_year }} <span class="notranslate" translate="no">{{ site.author }}</span></p>
+    {%- comment -%} The year is set at build time; main.js moves it on if the site hasn't been rebuilt since. {%- endcomment %}
+    <p>&copy; <span data-year="{{ this_year }}" data-from="{{ first_year }}">{% if first_year and first_year != this_year %}{{ first_year }}–{% endif %}{{ this_year }}</span> <span class="notranslate" translate="no">{{ site.author }}</span></p>
     <p>Built with Jekyll · Hosted on GitHub Pages</p>
     <button class="to-top" type="button" data-to-top>Back to top {% include icon.html name="arrow-up" size=16 %}</button>
   </div>

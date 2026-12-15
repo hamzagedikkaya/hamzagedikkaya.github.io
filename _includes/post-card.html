@@ -1,5 +1,6 @@
 {%- comment -%}
-  Article card. Params: post (required), featured (bool), heading (h2|h3, default h3)
+  Article card. Params: post (required), featured (bool), heading (h2|h3, default h3),
+  markdown (bool: post.content may still be raw Markdown, see reading-time.html)
 {%- endcomment -%}
 {%- assign post = include.post -%}
 {%- assign tag_name = include.heading | default: 'h3' -%}
@@ -12,7 +13,7 @@
     <div class="post-card__meta">
       {%- if post.categories.size > 0 %}<span class="post-card__cat">{{ post.categories | first }}</span>{% endif %}
       <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: site.date_format }}</time>
-      <span>{% include reading-time.html content=post.content %}</span>
+      <span>{% include reading-time.html content=post.content markdown=include.markdown %}</span>
     </div>
     <{{ tag_name }} class="post-card__title">
       <a class="post-card__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>

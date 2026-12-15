@@ -1,4 +1,13 @@
+{%- comment -%}
+  "N min read". Params: content, markdown
+  Pages render after every post, but posts render oldest first, so a newer
+  post listed under an older one (related articles) may still be raw Markdown.
+  Pass markdown=true there: strip_html on Markdown would also cut the text
+  between a code sample's `<` and `>`.
+{%- endcomment -%}
+{%- assign rt_html = include.content -%}
+{%- if include.markdown -%}{%- assign rt_html = rt_html | markdownify -%}{%- endif -%}
 {%- assign rt_wpm = site.words_per_minute | default: 200 -%}
-{%- assign rt_words = include.content | strip_html | number_of_words -%}
+{%- assign rt_words = rt_html | strip_html | number_of_words -%}
 {%- assign rt_minutes = rt_words | divided_by: rt_wpm | at_least: 1 -%}
 {{- rt_minutes }} min read

@@ -7,6 +7,13 @@ layout: default
   {%- assign posts = site.posts -%}
 {%- endif -%}
 {%- assign first_page = true -%}
+{%- comment -%}
+  The chips filter the cards on this page in place. Once the blog spans several
+  pages that would miss posts on the other pages, so the chips link to the
+  category archive instead.
+{%- endcomment -%}
+{%- assign paged = false -%}
+{%- if paginator.total_pages and paginator.total_pages > 1 -%}{%- assign paged = true -%}{%- endif -%}
 {%- if paginator.page and paginator.page > 1 -%}{%- assign first_page = false -%}{%- endif -%}
 
 <section class="page-hero">
@@ -15,13 +22,21 @@ layout: default
     <h1 class="page-title">{{ page.heading }}</h1>
     <p class="page-lead">{{ page.lead }}</p>
 
+    {%- assign categories = site.categories | sort -%}
+    {%- if paged %}
+    <nav class="filters" aria-label="Browse articles by category">
+      {%- for category in categories %}
+      <a class="chip" href="{{ '/categories.html' | relative_url }}#{{ category[0] | slugify }}">{{ category[0] }} <span class="chip__count">{{ category[1].size }}</span></a>
+      {%- endfor %}
+    </nav>
+    {%- else %}
     <div class="filters" data-filters role="group" aria-label="Filter articles by category">
       <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span class="chip__count">{{ site.posts.size }}</span></button>
-      {%- assign categories = site.categories | sort -%}
       {%- for category in categories %}
       <button class="chip" type="button" data-filter="{{ category[0] | slugify }}" aria-pressed="false">{{ category[0] }} <span class="chip__count">{{ category[1].size }}</span></button>
       {%- endfor %}
     </div>
+    {%- endif %}
   </div>
 </section>
 

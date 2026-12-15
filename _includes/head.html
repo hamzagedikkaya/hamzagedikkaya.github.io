@@ -1,12 +1,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>document.documentElement.className += ' js';</script>
+  {%- comment -%}
+    `.js` lets CSS hide scroll-reveal content until main.js shows it, and the
+    home layout gives the hero its tall dive height before the first paint.
+    If main.js or hero.js never runs (blocked, failed to load or parse), both
+    are undone at `load`: nothing stays invisible, and the hero shrinks back to
+    one screen while keeping the reader on the same content. That is the URL's
+    #anchor until the reader scrolls or presses anything (`__readerMoved`, also
+    read by hero.js), and whatever they were looking at after that. A reload or
+    back/forward visit restores an earlier scroll position, so it counts as moved.
+  {%- endcomment %}
+  <script>
+    document.documentElement.className += ' js';
+    try { window.__readerMoved = /^(reload|back_forward)$/.test(performance.getEntriesByType('navigation')[0].type); } catch (e) {}
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+      addEventListener(type, function () { window.__readerMoved = true; }, { capture: true, passive: true, once: true });
+    });
+    addEventListener('load', function () {
+      if (!window.__siteBooted) document.documentElement.classList.remove('js');
+      var hero = document.querySelector('.hero.is-animated');
+      if (!hero || window.__heroBooted) return;
+      var before = hero.offsetHeight, y = scrollY, anchor = null;
+      hero.classList.remove('is-animated');
+      var delta = before - hero.offsetHeight;
+      if (delta <= 0) return;
+      if (!window.__readerMoved) {
+        try { anchor = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+      }
+      if (anchor) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else if (y > 0) scrollTo({ top: Math.max(0, y - delta), behavior: 'instant' });
+    });
+  </script>
   {%- seo -%}
   <meta name="theme-color" content="#07070c">
   <meta name="color-scheme" content="dark">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ site.favicon | relative_url }}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ site.favicon | relative_url }}">
+  {%- comment -%} Sized copies of site.favicon (the full image stays the hero fallback and SEO logo). {%- endcomment %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon-32.png' | relative_url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
   {%- comment -%} Self-hosted fonts: no third-party request blocks the first paint. {%- endcomment %}
   <link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/space-grotesk-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>

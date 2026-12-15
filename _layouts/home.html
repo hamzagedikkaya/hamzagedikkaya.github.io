@@ -12,6 +12,8 @@ layout: default
 {%- assign total_minutes = total_words | divided_by: wpm -%}
 
 <section class="hero" data-hero aria-label="Introduction">
+  {%- comment -%} Take the taller "dive" height before the first paint, so links to #projects and restored scroll positions don't shift. {%- endcomment %}
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentNode.classList.add('is-animated');</script>
   <div class="hero__stage">
     <div class="hero__fallback" aria-hidden="true" style="--ruby-img: url('{{ site.favicon | relative_url }}')"></div>
     <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>

@@ -11,6 +11,9 @@
 
   Only transform and opacity are animated, so covers run on the GPU compositor;
   main.js pauses the ones that are off screen.
+
+  Leaves `cover_palette` set to the palette it chose, for the caller (the
+  article header in _layouts/post.html takes its colours from it).
 {%- endcomment -%}
 {%- assign cp = include.post -%}
 {%- assign cfg = site.data.covers -%}
@@ -27,6 +30,7 @@
 {%- unless motif -%}{%- assign mi = day | modulo: cfg.motifs.size -%}{%- assign motif = cfg.motifs[mi] -%}{%- endunless -%}
 {%- assign palette = cv.palette -%}
 {%- unless palette -%}{%- assign pi = day | modulo: cfg.palettes.size -%}{%- assign palette = cfg.palettes[pi] -%}{%- endunless -%}
+{%- assign cover_palette = palette -%}
 <div class="cover cover--{{ motif }} cover--{{ include.variant | default: 'card' }} tone-{{ palette }}{% if cv.label %} cover--labeled{% endif %}" aria-hidden="true">
   <div class="cover__art">
   {%- case motif -%}

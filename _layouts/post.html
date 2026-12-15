@@ -3,11 +3,11 @@ layout: default
 ---
 {%- assign post_url = page.url | absolute_url -%}
 {%- capture cover_art -%}{% include cover.html post=page variant="hero" %}{%- endcapture -%}
-{%- comment -%} cover.html leaves the chosen `palette` behind; the header shares it. {%- endcomment -%}
+{%- comment -%} Rendered first: cover.html sets `cover_palette`, which the header shares. {%- endcomment -%}
 
 <div class="read-progress" data-progress aria-hidden="true"></div>
 
-<header class="post-hero tone-{{ palette }}">
+<header class="post-hero tone-{{ cover_palette }}">
   <div class="wrap post-hero__inner">
     <div class="post-hero__text">
     <nav class="crumbs" aria-label="Breadcrumb">
@@ -62,7 +62,7 @@ layout: default
   </div>
 
   <aside class="author-card">
-    <img class="author-card__avatar" src="{{ site.favicon | relative_url }}" alt="" width="56" height="56" loading="lazy">
+    <img class="author-card__avatar" src="{{ '/assets/images/apple-touch-icon.png' | relative_url }}" alt="" width="56" height="56" loading="lazy">
     <div>
       <p class="author-card__name notranslate" translate="no">{{ site.author }}</p>
       <p class="author-card__bio">{{ site.bio }}</p>
@@ -94,14 +94,32 @@ layout: default
   {%- include comments.html %}
 </footer>
 
-{%- assign related = '' | split: '' -%}
+{%- comment -%}
+  Related articles: other posts ranked by what they share with this one, two
+  points per category and one per tag, newest first on a tie. Keys sort as
+  text: "<1000 - score>-<10000 + index in site.posts>".
+{%- endcomment -%}
+{%- assign related_keys = '' | split: '' -%}
 {%- for candidate in site.posts -%}
   {%- if candidate.url == page.url -%}{%- continue -%}{%- endif -%}
-  {%- assign shared = false -%}
+  {%- assign score = 0 -%}
   {%- for tag in candidate.tags -%}
-    {%- if page.tags contains tag -%}{%- assign shared = true -%}{%- break -%}{%- endif -%}
+    {%- if page.tags contains tag -%}{%- assign score = score | plus: 1 -%}{%- endif -%}
   {%- endfor -%}
-  {%- if shared -%}{%- assign related = related | push: candidate -%}{%- endif -%}
+  {%- for category in candidate.categories -%}
+    {%- if page.categories contains category -%}{%- assign score = score | plus: 2 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if score > 0 -%}
+    {%- capture related_key -%}{{ 1000 | minus: score }}-{{ forloop.index0 | plus: 10000 }}{%- endcapture -%}
+    {%- assign related_keys = related_keys | push: related_key -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign related_keys = related_keys | sort -%}
+{%- assign related = '' | split: '' -%}
+{%- for related_key in related_keys limit: 3 -%}
+  {%- assign related_index = related_key | split: '-' | last | minus: 10000 -%}
+  {%- assign related_post = site.posts[related_index] -%}
+  {%- assign related = related | push: related_post -%}
 {%- endfor -%}
 {%- if related.size > 0 %}
 <section class="section section--tight related" aria-labelledby="related-title">
@@ -115,7 +133,7 @@ layout: default
     </header>
     <div class="post-grid">
       {%- for post in related limit: 3 %}
-        {% include post-card.html post=post %}
+        {% include post-card.html post=post markdown=true %}
       {%- endfor %}
     </div>
   </div>

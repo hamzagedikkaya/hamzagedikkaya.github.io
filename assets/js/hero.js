@@ -16,13 +16,55 @@
 (() => {
   'use strict';
 
+  // Tells the inline <head> script that this file loaded, so it doesn't undo
+  // the hero's tall dive layout on `load`.
+  window.__heroBooted = true;
+
   const hero = document.querySelector('[data-hero]');
   const canvas = hero && hero.querySelector('[data-hero-canvas]');
   if (!canvas) return;
 
+  // Back to the static scene. The hero shrinks from its dive height to one
+  // screen, so keep the reader where they were: on the page's #anchor right
+  // after load (`early`) if they haven't scrolled or pressed anything since
+  // (the <head> script sets `__readerMoved`), otherwise on the same content.
+  function fail(err, early = false) {
+    const before = hero.offsetHeight;
+    const y = window.scrollY;
+    hero.classList.remove('is-ready', 'is-animated', 'is-settled', 'is-diving');
+    hero.classList.add('is-fallback');
+    if (err && window.console) console.warn('[hero] Falling back to the static scene.', err);
+    const delta = before - hero.offsetHeight;
+    if (delta <= 0) return;
+    let anchor = null;
+    if (early && !window.__readerMoved && window.location.hash) {
+      try {
+        anchor = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      } catch (e) {
+        anchor = null;
+      }
+    }
+    // 'instant' also cancels a smooth scroll the browser began toward the old position.
+    if (anchor) {
+      anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
+    // Browsers with scroll anchoring may already have compensated.
+    const target = Math.max(0, y - delta);
+    if (y > 0 && Math.abs(window.scrollY - target) > 1) window.scrollTo({ top: target, behavior: 'instant' });
+  }
+
   // Let the page paint (and the CSS fallback scene show) before any GPU work.
+  // Any error while setting up falls back to the static scene rather than
+  // leaving the hero at its tall dive height with nothing drawn.
   const whenIdle = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));
-  whenIdle(init);
+  whenIdle(() => {
+    try {
+      init();
+    } catch (err) {
+      fail(err, true);
+    }
+  });
 
   function init() {
   const STILL = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,11 +86,16 @@
     gl = null;
   }
   if (!gl) {
-    hero.classList.add('is-fallback');
+    fail(null, true);
     return;
   }
-  const DERIVATIVES = !!gl.getExtension('OES_standard_derivatives');
-  const PARALLEL = gl.getExtension('KHR_parallel_shader_compile');
+  // Extensions belong to a context: enable them again after a context restore.
+  let PARALLEL = null;
+  const enableExtensions = () => {
+    PARALLEL = gl.getExtension('KHR_parallel_shader_compile');
+    return !!gl.getExtension('OES_standard_derivatives');
+  };
+  let DERIVATIVES = enableExtensions();
 
   /* ------------------------------------------------------------------ math */
   const TAU = Math.PI * 2;
@@ -309,7 +356,8 @@ void main() {
   gl_Position = uViewProj * world;
 }`;
 
-  const GEM_FS = `${DERIVATIVES ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIVATIVES' : ''}
+  // Built per context: a restored context may lack the derivatives extension.
+  const gemFS = (derivatives) => `${derivatives ?'#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIVATIVES' : ''}
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -552,36 +600,28 @@ void main() {
   const PARTICLES = SMALL ? 12000 : LOW_POWER ? 20000 : 30000;
   const STARS = SMALL ? 700 : 1400;
 
+  // The geometry is built once (seeded); programs and buffers are created
+  // again if the browser restores a lost context.
   let programs;
+  let programList = [];
   let buffers;
-  let gem;
   let layouts;
-  try {
-    // Shaders compile in the background while the geometry is built below.
+  let gem;
+  let seeds;
+  let stars;
+
+  function createPrograms() {
     programs = {
       background: createProgram(BACKGROUND_VS, BACKGROUND_FS),
       stars: createProgram(STARS_VS, POINT_FS),
       vortex: createProgram(VORTEX_VS, POINT_FS),
-      gem: createProgram(GEM_VS, GEM_FS),
+      gem: createProgram(GEM_VS, gemFS(DERIVATIVES)),
       sparks: createProgram(SPARK_VS, SPARK_FS),
     };
+    programList = Object.keys(programs).map((key) => programs[key]);
+  }
 
-    const seeds = new Float32Array(PARTICLES * 4);
-    for (let i = 0; i < seeds.length; i += 1) seeds[i] = random();
-
-    const stars = new Float32Array(STARS * 4);
-    for (let i = 0; i < STARS; i += 1) {
-      const u = random() * 2 - 1;
-      const a = random() * TAU;
-      const s = Math.sqrt(1 - u * u);
-      const r = 38 + random() * 40;
-      stars[i * 4] = Math.cos(a) * s * r;
-      stars[i * 4 + 1] = Math.abs(u) * r * 0.9 - 6;
-      stars[i * 4 + 2] = Math.sin(a) * s * r;
-      stars[i * 4 + 3] = random();
-    }
-
-    gem = buildGem();
+  function createBuffers() {
     buffers = {
       quad: createBuffer(new Float32Array([-1, -1, 3, -1, -1, 3])),
       seeds: createBuffer(seeds),
@@ -602,15 +642,33 @@ void main() {
       ],
       sparks: [['aSpark', buffers.sparks, 4]],
     };
-  } catch (err) {
-    fail(err);
-    return;
+    enabled.length = 0;
   }
 
-  function fail(err) {
-    hero.classList.remove('is-ready', 'is-animated', 'is-settled');
-    hero.classList.add('is-fallback');
-    if (err && window.console) console.warn('[hero] WebGL unavailable, using static scene.', err);
+  try {
+    // Shaders compile in the background while the geometry is built below.
+    createPrograms();
+
+    seeds = new Float32Array(PARTICLES * 4);
+    for (let i = 0; i < seeds.length; i += 1) seeds[i] = random();
+
+    stars = new Float32Array(STARS * 4);
+    for (let i = 0; i < STARS; i += 1) {
+      const u = random() * 2 - 1;
+      const a = random() * TAU;
+      const s = Math.sqrt(1 - u * u);
+      const r = 38 + random() * 40;
+      stars[i * 4] = Math.cos(a) * s * r;
+      stars[i * 4 + 1] = Math.abs(u) * r * 0.9 - 6;
+      stars[i * 4 + 2] = Math.sin(a) * s * r;
+      stars[i * 4 + 3] = random();
+    }
+
+    gem = buildGem();
+    createBuffers();
+  } catch (err) {
+    fail(err, true);
+    return;
   }
 
   /* ----------------------------------------------------------------- state */
@@ -708,7 +766,11 @@ void main() {
       const dy = round((1 - q) * 0.05 * h, 4);
       if (d > 0 && dy !== shown.dy) overlay.dive.style.transform = `translate3d(0, ${shown.dy = dy}px, 0)`;
     }
-    if (overlay.cue && cue !== shown.cue) overlay.cue.style.opacity = String(shown.cue = cue);
+    if (overlay.cue && cue !== shown.cue) {
+      overlay.cue.style.opacity = String(shown.cue = cue);
+      // Faded out, the cue link must not take clicks or focus either.
+      overlay.cue.style.visibility = cue > 0 ? '' : 'hidden';
+    }
     if (overlay.fade && f !== shown.f) overlay.fade.style.opacity = String(shown.f = f);
 
     const diving = q > 0.36;
@@ -720,8 +782,11 @@ void main() {
       if (!overlay[key]) return;
       overlay[key].style.opacity = '';
       overlay[key].style.transform = '';
+      overlay[key].style.visibility = '';
     });
     hero.classList.remove('is-diving');
+    // So the next frame writes every value again.
+    Object.assign(shown, { c: -1, cy: NaN, d: -1, dy: NaN, cue: -1, f: -1, diving: false });
   }
 
   /* ---------------------------------------------------------------- render */
@@ -881,23 +946,29 @@ void main() {
     rafId = requestAnimationFrame(frame);
     const dt = clamp((now - last) / 1000, 0, 1 / 20);
     last = now;
-    render(dt);
-
-    // Adaptive quality: below ~28 fps, drop resolution, then particles. (30 fps is
-    // left alone: that is iOS Low Power Mode's cap, not a slow GPU.)
-    if (state.intro >= 1 && view.quality > 0.55) {
-      samples += 1;
-      sampleTime += dt;
-      if (samples === 90) {
-        if (sampleTime / samples > 1 / 28) {
-          view.quality -= 0.15;
-          if (view.quality < 0.8) drawCount = Math.floor(PARTICLES * 0.6);
-          resize();
-        }
-        samples = 0;
-        sampleTime = 0;
-      }
+    try {
+      adapt(dt);
+      render(dt);
+    } catch (err) {
+      crash(err);
     }
+  }
+
+  // Adaptive quality: below ~28 fps, drop resolution, then particles. (30 fps is
+  // left alone: that is iOS Low Power Mode's cap, not a slow GPU.) Runs before
+  // the frame is drawn, because resizing the canvas clears it.
+  function adapt(dt) {
+    if (state.intro < 1 || view.quality <= 0.55) return;
+    samples += 1;
+    sampleTime += dt;
+    if (samples < 90) return;
+    if (sampleTime / samples > 1 / 28) {
+      view.quality -= 0.15;
+      if (view.quality < 0.8) drawCount = Math.floor(PARTICLES * 0.6);
+      resize();
+    }
+    samples = 0;
+    sampleTime = 0;
   }
 
   function start() {
@@ -912,10 +983,21 @@ void main() {
     cancelAnimationFrame(rafId);
   }
 
+  // A GL call threw (a driver quirk) or a lost context never came back: stop
+  // for good and show the static scene, instead of failing on every frame.
+  let dead = false;
+  function crash(err, early = false) {
+    dead = true;
+    stop();
+    started = false;
+    clearOverlays();
+    fail(err, early);
+  }
+
   const sync = () => (inView && !document.hidden ? start() : stop());
 
-  // The hero takes its full (taller) size right away so nothing below it
-  // shifts once WebGL is ready.
+  // An inline script in home.html already gave the hero its taller dive height
+  // before the first paint; this only covers pages rendered without it.
   if (!STILL) hero.classList.add('is-animated');
 
   if ('IntersectionObserver' in window) {
@@ -926,10 +1008,16 @@ void main() {
   }
   document.addEventListener('visibilitychange', sync);
 
+  // Until the first frame, begin() measures and sizes everything itself.
   const onResize = () => {
-    if (gl.isContextLost()) return;
-    resize();
-    if (started && (STILL || !running)) render(0);
+    if (!started || gl.isContextLost()) return;
+    try {
+      resize();
+      // Resizing the canvas clears it: draw again before the browser shows it.
+      render(0);
+    } catch (err) {
+      crash(err);
+    }
   };
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(onResize);
@@ -950,37 +1038,70 @@ void main() {
     });
   }
 
+  // A lost context (GPU reset, a mobile tab in the background) usually comes
+  // back: preventDefault asks for that. Meanwhile keep the dive layout, show
+  // the CSS scene, and rebuild on restore. Give up if it is still lost a few
+  // seconds after the page is visible.
+  let lostTimer = 0;
+  const watchLost = () => {
+    clearTimeout(lostTimer);
+    if (dead || !gl.isContextLost() || document.hidden) return;
+    lostTimer = setTimeout(() => {
+      if (gl.isContextLost()) crash();
+    }, 3000);
+  };
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     stop();
     started = false;
+    hero.classList.remove('is-ready', 'is-settled');
     clearOverlays();
-    fail();
+    watchLost();
+  });
+  document.addEventListener('visibilitychange', watchLost);
+  canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(lostTimer);
+    if (dead) return;
+    try {
+      DERIVATIVES = enableExtensions();
+      createPrograms();
+      createBuffers();
+    } catch (err) {
+      crash(err);
+      return;
+    }
+    generation += 1;
+    begin();
   });
 
   // Wait for the shaders without blocking: poll once a frame (instant when the
   // browser lacks parallel compilation), then draw the first frame and go.
-  const programList = Object.keys(programs).map((key) => programs[key]);
-  (function begin() {
-    if (gl.isContextLost()) return;
+  // A restore starts a new generation, so a wait left over from before the
+  // loss stops instead of running alongside.
+  let generation = 0;
+  function begin(gen = generation) {
+    if (dead || gen !== generation || gl.isContextLost()) return;
     if (!programList.every(isCompiled)) {
-      requestAnimationFrame(begin);
+      requestAnimationFrame(() => begin(gen));
       return;
     }
     try {
       programList.forEach(finishProgram);
+      started = true;
+      resize();
+      // Reloaded mid-dive: start the scene where the page is, not at the top.
+      state.p = state.targetP = readScroll();
+      render(0);
     } catch (err) {
-      fail(err);
+      crash(err, true);
       return;
     }
-    started = true;
-    resize();
-    render(0);
     hero.classList.add('is-ready');
     setTimeout(() => {
       if (started) hero.classList.add('is-settled');
     }, 1800);
     sync();
-  })();
+  }
+  begin();
   }
 })();

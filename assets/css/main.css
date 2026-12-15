@@ -135,6 +135,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The single offset for every anchor jump (headings, archive groups, #projects).
+     Don't add scroll-margin-top to targets as well: the two add up. */
   scroll-padding-top: calc(var(--header-h) + 20px);
 }
 
@@ -372,13 +374,18 @@ button { font: inherit; color: inherit; }
   inset: 0;
   z-index: -1;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   opacity: 0;
-  transition: opacity .35s;
+  /* The blur only exists while the header is solid (no backdrop work over the
+     hero); it goes once the fade-out has finished. */
+  transition: opacity .35s, -webkit-backdrop-filter 0s .35s, backdrop-filter 0s .35s;
 }
 .site-header.is-solid { border-bottom-color: var(--border); }
-.site-header.is-solid::before { opacity: 1; }
+.site-header.is-solid::before {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: opacity .35s;
+}
 .site-header.is-hidden { transform: translateY(-101%); }
 body.menu-open .site-header { color: var(--text); transform: none; }
 body.menu-open .site-header::before { opacity: 0; }
@@ -597,7 +604,9 @@ body > .skiptranslate,
   padding-top: var(--header-h);
   padding-bottom: clamp(96px, 15vh, 150px);
 }
-.hero.is-diving .hero__content { visibility: hidden; }
+/* Faded out during the dive: its links leave the tab order, but the h1 and
+   lead stay in the accessibility tree (it's the page's only h1). */
+.hero.is-diving .hero__content a { visibility: hidden; }
 .hero.is-animated .hero__content,
 .hero.is-animated .hero__dive { will-change: transform, opacity; }
 .hero.is-animated .hero__cue,
@@ -1685,7 +1694,7 @@ body > .skiptranslate,
 .prose > * + * { margin-top: 1.3em; }
 .prose > :first-child { margin-top: 0; }
 
-.prose h2, .prose h3, .prose h4 { position: relative; scroll-margin-top: calc(var(--header-h) + 24px); }
+.prose h2, .prose h3, .prose h4 { position: relative; }
 .prose h2 { margin-top: 2.6em; font-size: clamp(1.55rem, 1.25rem + .9vw, 2rem); letter-spacing: -.03em; }
 .prose h3 { margin-top: 2.1em; font-size: clamp(1.22rem, 1.1rem + .4vw, 1.4rem); letter-spacing: -.02em; }
 .prose h4 { margin-top: 1.8em; font-size: 1.1rem; }
@@ -1703,8 +1712,7 @@ body > .skiptranslate,
 }
 .prose h2:hover .heading-anchor,
 .prose h3:hover .heading-anchor,
-.prose h4:hover .heading-anchor,
-.heading-anchor:focus-visible { opacity: 1; }
+.prose h4:hover .heading-anchor { opacity: 1; }
 .heading-anchor:hover { color: var(--accent) !important; }
 @media (max-width: 860px) { .heading-anchor { display: none; } }
 
@@ -1950,7 +1958,6 @@ body > .skiptranslate,
 .archive { display: grid; gap: clamp(40px, 5vw, 64px); padding-bottom: clamp(80px, 10vw, 140px); }
 .term-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.archive-group { scroll-margin-top: calc(var(--header-h) + 24px); }
 .archive-group__head {
   display: flex;
   align-items: baseline;
@@ -2138,14 +2145,17 @@ body.menu-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .js [data-reveal] {
-    opacity: 0;
-    translate: 0 26px;
-    transition: opacity .9s var(--ease-out), translate .9s var(--ease-out);
-    transition-delay: calc(var(--reveal-i, 0) * 90ms);
+  /* An animation rather than a transition, so revealed cards keep their own
+     hover and tilt transitions. Hidden content keeps its place (no offset),
+     so #anchor jumps and restored scroll positions land where it will be. */
+  .js [data-reveal]:not(.is-visible) { opacity: 0; }
+  .js [data-reveal].is-visible {
+    animation: reveal .9s var(--ease-out) backwards;
+    animation-delay: calc(var(--reveal-i, 0) * 90ms);
   }
-  .js [data-reveal].is-visible { opacity: 1; translate: 0 0; }
+  .js [data-reveal].is-revealed { animation: none; }
 }
+@keyframes reveal { from { opacity: 0; translate: 0 26px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -2160,4 +2170,5 @@ body.menu-open { overflow: hidden; }
   .post-hero { padding-top: 0; border: 0; }
   .post-hero::before, .post-hero::after, .post-hero__art { display: none; }
   .prose { font-size: 11pt; }
+  .js [data-reveal] { opacity: 1 !important; animation: none !important; }
 }
