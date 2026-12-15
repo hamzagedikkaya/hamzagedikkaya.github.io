@@ -81,6 +81,11 @@ defaults:
     values:
       layout: post
       author: Hamza Gedikkaya
+  # Search Console verification file: keep it served, but out of the sitemap.
+  - scope:
+      path: "googlebda8dce084966466.html"
+    values:
+      sitemap: false
 
 exclude:
   - README.md
