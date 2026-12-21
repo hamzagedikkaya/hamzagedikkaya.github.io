@@ -64,7 +64,7 @@ layout: default
   <aside class="author-card">
     <img class="author-card__avatar" src="{{ '/assets/images/apple-touch-icon.png' | relative_url }}" alt="" width="56" height="56" loading="lazy">
     <div>
-      <p class="author-card__name notranslate" translate="no">{{ site.author }}</p>
+      <p class="author-card__name notranslate" translate="no"><a href="{{ '/' | relative_url }}" rel="author">{{ site.author }}</a></p>
       <p class="author-card__bio">{{ site.bio }}</p>
       <p class="author-card__links">
         <a href="{{ site.socials.github }}" rel="me noopener" target="_blank">GitHub</a>

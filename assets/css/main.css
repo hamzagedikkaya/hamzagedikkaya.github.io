@@ -1833,6 +1833,7 @@ body > .skiptranslate,
   background: radial-gradient(circle at 35% 30%, rgba(255, 90, 122, .28), rgba(155, 92, 255, .1) 70%);
 }
 .author-card__name { font: 600 1.05rem/1.3 var(--font-display); }
+.author-card__name a:hover { color: var(--accent); }
 .author-card__bio { margin-top: 4px; color: var(--text-2); font-size: .94rem; }
 .author-card__links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: .88rem; font-weight: 600; }
 .author-card__links a { color: var(--accent); }

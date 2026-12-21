@@ -1,5 +1,6 @@
 # Author profiles for jekyll-seo-tag: posts link their `author:` to this entry
-# in structured data and search results.
+# in structured data and search results. The URL is the home page on purpose:
+# it is the page that should rank for the name, not /about.html.
 Hamza Gedikkaya:
   name: Hamza Gedikkaya
-  url: https://hamzagedikkaya.github.io/about.html
+  url: https://hamzagedikkaya.github.io/

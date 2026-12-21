@@ -19,17 +19,34 @@
     "knowsAbout": ["Ruby on Rails", "Ruby", "ActiveRecord", "PostgreSQL", "Hotwire", "Rails performance", "Static analysis"]
   }
 {%- endcapture -%}
+{%- comment -%}
+  The home page is the profile page for the person, so searches for the name
+  land there. /about.html only points back to that same person.
+{%- endcomment %}
 {%- if page.url == '/' %}
 <script type="application/ld+json">
-{ "@context": "https://schema.org", {{ person | strip | remove_first: '{' }}
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": "{{ '/#profile' | absolute_url }}",
+  "url": "{{ '/' | absolute_url }}",
+  "name": {{ site.author | jsonify }},
+  "mainEntity": {{ person }}
+}
 </script>
 {%- elsif page.url == '/about.html' %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfilePage",
+  "@type": "AboutPage",
   "url": "{{ page.url | absolute_url }}",
-  "mainEntity": {{ person }}
+  "name": "About {{ site.author }}",
+  "about": {
+    "@type": "Person",
+    "@id": "{{ '/#person' | absolute_url }}",
+    "name": {{ site.author | jsonify }},
+    "url": "{{ '/' | absolute_url }}"
+  }
 }
 </script>
 {%- elsif page.layout == 'post' %}
